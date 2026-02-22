@@ -29,6 +29,7 @@ dist/
 build/
 
 # Jupyter
+*.ipynb
 .ipynb_checkpoints/
 *.ipynb_checkpoints
 
