@@ -1,104 +1,78 @@
 # SentinelWatch
 
-Detect changes in Sentinel-2 satellite imagery using Vision Transformers. Upload before/after images and get instant change detection with automatic cloud masking.
+Satellite change detection using Sentinel-2 imagery. Upload a before/after image pair and get a spatial change map with automatic cloud masking.
 
-**Features:**
-- Cloud detection with confidence scoring
-- Change detection using Siamese ViT architecture  
-- Interactive web interface (Gradio)
-- Evaluation metrics (IoU, F1, Accuracy)
+Built as part of a remote sensing research project using a Siamese Vision Transformer architecture.
+
+---
+
+## What it does
+
+- Detects clouds using brightness and saturation analysis on RGB satellite images
+- Compares two temporal images patch-by-patch using ViT encodings
+- Projects patch-level differences back to a full-resolution 2D confidence map
+- Toggleable cloud masking so you can see its impact on change detection results
+- Shows pixel-level stats — changed pixels, cloud percentage, min/max/mean confidence
+
+---
 
 ## Project Structure
 
 ```
-├── app.py                      # Gradio web interface
-├── requirements.txt            # Dependencies
+SentinelWatch/
+├── app.py                  # Gradio interface
 ├── models/
-│   ├── cloud_detector.py      # Cloud detection model
-│   └── change_detector.py     # Change detection model
+│   ├── change_detector.py  # Siamese ViT change detection
+│   └── cloud_detector.py   # Brightness/saturation cloud detection
 ├── utils/
-│   ├── preprocessing.py       # Image preprocessing
-│   ├── visualization.py       # Visualization utilities
-│   ├── evaluation.py          # Metrics
-│   └── metrics.py             # Advanced metrics
-├── examples/                   # Sample images
-│   ├── before/
-│   ├── after/
-│   └── ground_truth/
-└── notebooks/
-    └── fine_tune_vit.ipynb    # Fine-tuning tutorial
+│   ├── preprocessing.py    # Normalisation and cloud masking
+│   ├── visualization.py    # Overlay generation
+│   ├── evaluation.py       # IoU, F1, accuracy metrics
+│   └── metrics.py          # Change statistics and comparison
+├── examples/               # Sample image pairs (populated via download_oscd.py)
+├── download_oscd.py        # OSCD dataset downloader
+├── requirements.txt
+└── .gitignore
 ```
 
-## Quick Start
+---
 
-**Requirements:** Python 3.8+, CUDA 11.0+ (optional)
+## Setup
 
-1. **Clone and setup:**
 ```bash
-cd Sentinel-Watch
-python -m venv venv
-source venv/bin/activate  
+git clone https://github.com/VishaliniSaravanan/SentinelWatch
+cd SentinelWatch
 pip install -r requirements.txt
 ```
 
-2. **Run the app:**
-```bash
-python app.py
-```
-Opens at `http://localhost:7860`
-
-3. **(Optional) Download example data:**
+Optional — download OSCD Sentinel-2 example pairs:
 ```bash
 python download_oscd.py
 ```
 
-## Usage
-
-### Web Interface
-- **Cloud Detection Tab**: Upload image → detect clouds
-- **Change Detection Tab**: Upload before/after → detect changes  
-- **Examples Tab**: View pre-loaded results
-
-### Python API
-
-```python
-from models.cloud_detector import CloudDetector
-from models.change_detector import ChangeDetector
-import cv2
-
-before = cv2.imread("before.jpg")
-after = cv2.imread("after.jpg")
-before = cv2.cvtColor(before, cv2.COLOR_BGR2RGB)
-after = cv2.cvtColor(after, cv2.COLOR_BGR2RGB)
-
-cloud_detector = CloudDetector()
-change_detector = ChangeDetector()
-
-# Cloud detection
-cloud_mask, confidence = cloud_detector.detect_clouds(before)
-
-# Change detection
-change_mask, confidence = change_detector.detect_changes(before, after)
+Run locally:
+```bash
+python app.py
 ```
 
-## Model Architecture
+---
 
-**Cloud Detector:**
-- Vision Transformer (ViT-Base)
-- Input: 224×224 RGB images
-- Output: Binary cloud mask + confidence scores
+## Dataset
 
-**Change Detector:**
-- Siamese ViT network
-- Compares before/after image patches
-- Output: Change mask + confidence map
+Uses the [OSCD RGB dataset](https://huggingface.co/datasets/blanchon/OSCD_RGB) — Onera Satellite Change Detection, multi-temporal Sentinel-2 RGB image pairs with ground truth change masks.
 
-## Metrics
+---
 
-- **IoU** (Intersection over Union)
-- **F1 Score**
-- **Accuracy, Precision, Recall**
+## Stack
 
-## License
+- Gradio
+- HuggingFace Transformers — `google/vit-base-patch16-224`
+- PyTorch
+- OpenCV
 
-MIT License
+---
+
+## Live Demo
+
+[SentinelWatch on HuggingFace Spaces](https://huggingface.co/spaces/VishaliniS456/SentinelWatch)
+
